@@ -1,0 +1,27 @@
+# 1. Environment Variables & Secrets (Sabse Zaroori)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# 2. Dependencies & Packages
+node_modules/
+
+# 3. Build & Output Folders
+dist/
+build/
+out/
+.next/
+*.log
+
+# 4. OS Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 5. IDE & Code Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
