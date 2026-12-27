@@ -4,7 +4,7 @@ import { env } from "../../config/env";
 import { AuthSessionPayload, LoginResponse } from "./auth.types";
 import * as authRepository from './auth.repository.js'
 import { LoginDto, RegisterDto } from "./auth.dto";
-import { AUTH_MESSAGES, RBAC_MESSAGES } from "../../shared/constants/messages.constant";
+import { AUTH_MESSAGES, RBAC_MESSAGES, USER_MESSAGES } from "../../shared/constants/messages.constant";
 import { HTTP_STATUS } from "../../shared/constants/httpStatus.constant";
 import { AppError } from "../../utils/app.error";
 import { SYSTEM_ROLES } from "../../shared/constants/roles.constant";
@@ -102,7 +102,14 @@ export const loginUser = async (dto: LoginDto): Promise<LoginResponse> => {
 
     const user = await authRepository.findUserByEmailWithRole(dto.email, true);
 
-    if (!user || !(await bcrypt.compare(dto.password, user.password))) {
+    if (!user) {
+        throw new AppError(
+            HTTP_STATUS.NOT_FOUND,
+            USER_MESSAGES.NOT_FOUND,
+        );
+    }
+
+    if (!(await bcrypt.compare(dto.password, user.password))) {
         throw new AppError(
             HTTP_STATUS.UNAUTHORIZED,
             AUTH_MESSAGES.INVALID_CREDENTIALS,

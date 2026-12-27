@@ -34,6 +34,11 @@ export const RBAC_MESSAGES = {
   ROLE_NOT_FOUND: 'Role not found',
   SYSTEM_ROLE_PROTECTED: 'System SuperAdmin role cannot be modified or deleted',
   FORBIDDEN: 'You do not have permission to perform this action',
+  MENU_UPDATED: 'Menu item updated successfully',
+  MENU_EXISTS: 'A menu item with this path already exists',
+  MENU_NOT_FOUND: 'Menu item not found',
+  INVALID_PERMISSION_IDS: 'One or more permission IDs do not exist',
+  INVALID_PERMISSION_KEY: 'Specified requiredPermission key does not exist',
 } as const;
 
 export const COMMON_MESSAGES = {
@@ -42,3 +47,4 @@ export const COMMON_MESSAGES = {
   INTERNAL_ERROR: 'Something went wrong. Please try again later',
   ROUTE_NOT_FOUND: 'Requested API endpoint does not exist',
 } as const;
+

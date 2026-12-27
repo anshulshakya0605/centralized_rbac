@@ -11,6 +11,8 @@ import { COMMON_MESSAGES } from './shared/constants/messages.constant';
 import { errorMiddleware } from './middlewares/error.middleware';
 import authRouter from './modules/auth/auth.router.js'
 import usersRouter from './modules/users/users.router.js'
+import rolesRouter from './modules/roles/roles.router';
+import menusRouter from './modules/menus/menus.router';
 
 const app = express()
 
@@ -41,9 +43,13 @@ app.get('/health', (req, res) => {
 // 4. Feature Routes
 // app.use('/api/v1/auth', authRouter);
 
-app.use('/api/v1/auth', authRouter)
+app.use('/api/v1/auth', authRouter);
 
 app.use('/api/v1/users', usersRouter);
+
+app.use('/api/v1/roles', rolesRouter);
+
+app.use('/api/v1/menus', menusRouter);
 
 // 5. 404 Not Found Handler
 app.use((_req, _res, next) => {
