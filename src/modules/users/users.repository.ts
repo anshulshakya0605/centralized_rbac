@@ -39,6 +39,10 @@ export const createUser = async (data: {
   return findUserByIdWithRoles(created._id.toString());
 };
 
+export const findUserByEmailExcludingId = async(email: string, excludeId: string) => {
+  return User.findOne({email, _id: { $ne: excludeId}}).lean().exec();
+}
+
 export const findPaginatedUsers = async (
   filter: ListUsersFilter,
   skip: number,

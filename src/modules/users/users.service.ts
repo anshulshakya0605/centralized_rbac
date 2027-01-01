@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { UserSummaryDto } from "./users.types";
-import { CreateUserDto, ListUsersQueryDto, TempPromoteDto } from "./users.dto";
+import { CreateUserDto, ListUsersQueryDto, TempPromoteDto, UpdateUserDto } from "./users.dto";
 import { buildPaginationMeta, getPaginationOptions } from "../../utils/pagination";
 import * as usersRepo from './users.repository.js'
 import { SYSTEM_ROLES } from "../../shared/constants/roles.constant";
@@ -26,12 +26,13 @@ const mapUserToSummary = (u: any): UserSummaryDto => ({
     createdAt: u.createdAt,
 });
 
-export const listUsers = async (query: ListUsersQueryDto) => {
+export const listUsers = async (query: ListUsersQueryDto, canReadAllUsers = true) => {
+    const effectiveRole = canReadAllUsers ? query.role : SYSTEM_ROLES.CLIENT;
     const { page, limit, skip } = getPaginationOptions(query.page, query.limit);
 
     let roleId: string | undefined;
-    if (query.role) {
-        const roleDoc = await usersRepo.findRoleByName(query.role);
+    if (effectiveRole) {
+        const roleDoc = await usersRepo.findRoleByName(effectiveRole);
         if (!roleDoc) {
             return { items: [], meta: buildPaginationMeta(0, page, limit) };
         }
@@ -87,6 +88,82 @@ export const createUser = async (dto: CreateUserDto, actorId: string): Promise<U
 
     return mapUserToSummary(created);
 };
+
+// update user
+export const updateUser = async(
+    targetUserId: string,
+    data: UpdateUserDto,
+    actorId: string
+): Promise<UserSummaryDto> => {
+    const targetUser = await usersRepo.findUserByIdWithRoles(targetUserId)
+    if (!targetUser) {
+        throw new AppError(
+            HTTP_STATUS.NOT_FOUND,
+            USER_MESSAGES.NOT_FOUND
+        )
+    }
+     // no one can change root admin
+     if (targetUser.isRootAdmin) {
+        throw new AppError(
+            HTTP_STATUS.FORBIDDEN,
+            USER_MESSAGES.ROOT_ADMIN_PROTECTED
+        )
+     }
+
+     if (data.email && data.email !== targetUser.email) {
+        const existingEmail = await usersRepo.findUserByEmailExcludingId(data.email, targetUserId)
+        if (existingEmail) {
+            throw new AppError(
+                HTTP_STATUS.CONFLICT,
+                AUTH_MESSAGES.EMAIL_EXISTS
+            )
+        }
+        targetUser.email = data.email
+     }
+     
+     if (data.roleName) {
+        if (data.roleName === SYSTEM_ROLES.SUPER_ADMIN) {
+            throw new AppError(
+                HTTP_STATUS.FORBIDDEN,
+                RBAC_MESSAGES.SYSTEM_ROLE_PROTECTED
+            )
+        }
+
+        if (targetUser.isTempPromoted) {
+            throw new AppError(
+                HTTP_STATUS.BAD_REQUEST,
+                USER_MESSAGES.CANNOT_CHANGE_ROLE_WHILE_TEMP
+            )
+        }
+
+        const newRole = await usersRepo.findRoleByName(data.roleName);
+        if (!newRole) {
+            throw new AppError(
+                HTTP_STATUS.NOT_FOUND,
+                RBAC_MESSAGES.ROLE_NOT_FOUND
+            )
+        }
+        targetUser.role = newRole._id
+        targetUser.baseRole = newRole._id;
+     }
+
+     if (data.name !== undefined) targetUser.name = data.name;
+     if(data.isActive !== undefined) targetUser.isActive = data.isActive;
+     if(data.password) targetUser.password = data.password;
+
+     await targetUser.save();
+     
+     await usersRepo.createAuditLog({
+        action: 'USER_UPDATE',
+        actorId,
+        targetUserId,
+        metadata: {updateFields: Object.keys(data).filter((k) => k !== 'password')}
+     })
+
+     const refreshed = await usersRepo.findUserByIdWithRoles(targetUserId);
+     return mapUserToSummary(refreshed);
+     
+}
 
 // 🔥 1-CLICK TEMPORARY ADMIN PROMOTION (Only for EMPLOYEE!)
 export const tempPromoteEmployee = async (

@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 import { env } from "../../config/env";
 import { AuthSessionPayload, LoginResponse } from "./auth.types";
 import * as authRepository from './auth.repository.js'
-import { LoginDto, RegisterDto } from "./auth.dto";
+import { LoginDto, RegisterDto, updateProfileDto } from "./auth.dto";
 import { AUTH_MESSAGES, RBAC_MESSAGES, USER_MESSAGES } from "../../shared/constants/messages.constant";
 import { HTTP_STATUS } from "../../shared/constants/httpStatus.constant";
 import { AppError } from "../../utils/app.error";
@@ -140,6 +140,35 @@ export const loginUser = async (dto: LoginDto): Promise<LoginResponse> => {
 
     return { token, ...session };
 
+}
+
+export const updateMyProfile = async(userId: string, data: updateProfileDto): Promise<AuthSessionPayload> => {
+    const user = await authRepository.findUserByIdWithRole(userId);
+    if (!user) {
+        throw new AppError(
+            HTTP_STATUS.NOT_FOUND,
+            USER_MESSAGES.NOT_FOUND
+        )
+    }
+
+    if (data.email && data.email !== user.email) {
+        const existingEmail = await authRepository.findUserByEmailExcludingId(data.email, userId);
+        if (existingEmail) {
+            throw new AppError(
+                HTTP_STATUS.CONFLICT,
+                AUTH_MESSAGES.EMAIL_EXISTS
+            )
+        }
+        user.email = data.email;
+    }
+
+    if (data.name) user.name = data.name
+    if(data.password) user.password = data.password
+
+    await user.save();
+    await user.populate({path: 'role', populate: { path: 'permissions', select: 'key'}})
+
+    return buildAuthSession(user);
 }
 
 export const getMe = async (userId: string): Promise<AuthSessionPayload> => {

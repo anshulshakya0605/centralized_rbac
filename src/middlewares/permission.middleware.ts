@@ -34,6 +34,33 @@ export const requirePermission = (requiredPermission: string) => {
   };
 };
 
+// This is created only so that employees can read the client table.
+export const requireAnyPermission = (allowedPermissions: string[]) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const user = req.user
+    if (!user) {
+      throw new AppError(
+        HTTP_STATUS.FORBIDDEN,
+        RBAC_MESSAGES.FORBIDDEN
+      )
+    }
+
+    const hasAccess = 
+    user.isFullOperational ||
+    user.permissions.includes('*') || 
+    allowedPermissions.some((perm) => user.permissions.includes(perm))
+
+    if (!hasAccess) {
+      throw new AppError(
+        HTTP_STATUS.FORBIDDEN,
+        RBAC_MESSAGES.FORBIDDEN
+      )
+    }
+
+    next()
+  }
+}
+
 // 🔒 Guardrail: Udhaar ki power wala Temp Admin kisi aur ko promote/revert nahi kar sakta
 export const blockTempPromotedActor = (req: Request, _res: Response, next: NextFunction): void => {
   if (req.user?.isTempPromoted) {

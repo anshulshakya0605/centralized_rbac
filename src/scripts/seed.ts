@@ -21,6 +21,7 @@ const INITIAL_PERMISSIONS = [
     { key: 'menus:read', module: 'menus', description: 'View sidebar menu configurations' },
     { key: 'menus:manage', module: 'menus', description: 'Create or toggle sidebar menus' },
     { key: 'audit:read', module: 'audit', description: 'View RBAC delegation audit logs' },
+    { key: 'users:update', module: 'users', description: 'Update user or employee details' },
 ]
 
 

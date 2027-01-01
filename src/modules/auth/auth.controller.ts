@@ -3,8 +3,8 @@ import { asyncHandler } from "../../utils/asyncHandler";
 import * as authService from './auth.service.js' 
 import { sendSuccess } from "../../utils/response";
 import { HTTP_STATUS } from "../../shared/constants/httpStatus.constant";
-import { AUTH_MESSAGES } from "../../shared/constants/messages.constant";
-import { LoginDto, RegisterDto } from "./auth.dto";
+import { AUTH_MESSAGES, USER_MESSAGES } from "../../shared/constants/messages.constant";
+import { LoginDto, RegisterDto, updateProfileDto } from "./auth.dto";
 import { AppError } from "../../utils/app.error";
 
 
@@ -28,6 +28,25 @@ export const login = asyncHandler(
             res,
             HTTP_STATUS.OK,
             AUTH_MESSAGES.LOGIN_SUCCESS,
+            result,
+            String(req.id)
+        )
+    }
+)
+
+export const updateProfile = asyncHandler(
+    async(req: Request<{}, {}, updateProfileDto>, res: Response) => {
+        if (!req.user) {
+            throw new AppError(
+                HTTP_STATUS.NOT_FOUND,
+                USER_MESSAGES.NOT_FOUND
+            )
+        }
+        const result = await authService.updateMyProfile(req.user?.userId, req.body);
+        return sendSuccess(
+            res,
+            HTTP_STATUS.OK,
+            AUTH_MESSAGES.PROFILE_UPDATED,
             result,
             String(req.id)
         )

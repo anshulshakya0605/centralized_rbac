@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../utils/asyncHandler";
-import { CreateUserDto, ListUsersQueryDto, TempPromoteDto } from "./users.dto";
+import { CreateUserDto, ListUsersQueryDto, TempPromoteDto, UpdateUserDto } from "./users.dto";
 
 import * as usersService from './users.service.js'
 import { sendSuccess, sendSuccessList } from "../../utils/response";
@@ -11,7 +11,14 @@ import { AppError } from "../../utils/app.error";
 
 export const listUsers = asyncHandler(
   async (req: Request<{}, {}, {}, ListUsersQueryDto>, res: Response) => {
-    const { items, meta } = await usersService.listUsers(req.query);
+    const user = req.user;
+    const canReadAllUsers = Boolean(
+      user?.isFullOperational || 
+      user?.permissions.includes('*') || 
+      user?.permissions.includes('users:read')
+    )
+    
+    const { items, meta } = await usersService.listUsers(req.query, canReadAllUsers);
     return sendSuccessList(
       res,
       HTTP_STATUS.OK,
@@ -31,6 +38,25 @@ export const createUser = asyncHandler(
     return sendSuccess(res, HTTP_STATUS.CREATED, USER_MESSAGES.CREATED, user, String(req.id));
   }
 );
+
+export const updateUser = asyncHandler(
+  async (req: Request<{id: string}, {}, UpdateUserDto>, res: Response) => {
+    if (!req.user) {
+      throw new AppError(
+        HTTP_STATUS.UNAUTHORIZED,
+        AUTH_MESSAGES.UNAUTHORIZED,
+      )
+    }
+    const updated = await usersService.updateUser(req.params.id, req.body, req.user?.userId);
+    return sendSuccess(
+      res, 
+      HTTP_STATUS.OK,
+      USER_MESSAGES.UPDATED,
+      updated,
+      String(req.id)
+    )
+  }
+)
 
 export const tempPromote = asyncHandler(
   async (req: Request<{ id: string }, {}, TempPromoteDto>, res: Response) => {

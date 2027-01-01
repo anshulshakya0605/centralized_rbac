@@ -13,6 +13,14 @@ export const createUserSchema = z
   })
   .strict();
 
+export const updateUserSchema = z.object({
+  name: z.string().min(2).trim().optional(),
+  email: z.email("Please enter correct email").trim().toLowerCase().optional(),
+  password: z.string().min(6).optional(),
+  roleName: z.string().trim().min(2).transform((role) => role.toUpperCase()).optional(),
+  isActive: z.boolean().optional()
+}).strict()
+
 export const tempPromoteSchema = z
   .object({
     // Optional: Agar bheja to auto-expire timer lagega; warna manual revert tak Admin rahega
@@ -29,5 +37,6 @@ export const listUsersQuerySchema = z.object({
 });
 
 export type CreateUserDto = z.infer<typeof createUserSchema>;
+export type UpdateUserDto = z.infer<typeof updateUserSchema>;
 export type TempPromoteDto = z.infer<typeof tempPromoteSchema>;
 export type ListUsersQueryDto = z.infer<typeof listUsersQuerySchema>;

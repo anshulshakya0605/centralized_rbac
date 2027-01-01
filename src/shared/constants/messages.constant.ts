@@ -8,6 +8,7 @@ export const AUTH_MESSAGES = {
   UNAUTHORIZED: 'Authentication required. Please log in',
   INVALID_TOKEN: 'Session expired or invalid token',
   ACCOUNT_DISABLED: 'Your account has been deactivated. Contact administrator',
+  PROFILE_UPDATED: 'Profile updated successfully',
 } as const;
 
 export const USER_MESSAGES = {
@@ -21,6 +22,8 @@ export const USER_MESSAGES = {
   ONLY_EMPLOYEE_PROMOTABLE: 'Only permanent Employees can be temporarily promoted to Admin',
   TEMP_ADMIN_RESTRICTED: 'Temporary Admins cannot promote, demote, or modify role delegations',
   NOT_TEMP_PROMOTED: 'This user is not currently on a temporary promotion',
+  UPDATED: 'User details updated successfully',
+  CANNOT_CHANGE_ROLE_WHILE_TEMP: 'Revert temporary promotion before changing permanent role',
 } as const;
 
 export const RBAC_MESSAGES = {

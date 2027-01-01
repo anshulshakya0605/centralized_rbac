@@ -15,5 +15,12 @@ export const loginSchema = z
   })
   .strict();
 
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').optional(),
+  email: z.email('Please enter correct email').trim().toLowerCase().optional(),
+  password: z.string().min(6, 'Password should be at least 6 characters').optional(),
+}).strict()
+
 export type RegisterDto = z.infer<typeof registerSchema>;
 export type LoginDto = z.infer<typeof loginSchema>;
+export type updateProfileDto = z.infer<typeof updateProfileSchema>;

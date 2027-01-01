@@ -46,6 +46,10 @@ export const createClientUser = async (data: {
   return findUserByIdWithRole(user._id.toString());
 };
 
+export const findUserByEmailExcludingId = async (email: string, excludeId: string) => {
+  return User.findOne({ email, _id: { $ne: excludeId } }).lean().exec();
+} 
+
 export const findAllActiveMenus = async () => {
   return Menu.find({ isActive: true }).sort({ order: 1 }).lean();
 };

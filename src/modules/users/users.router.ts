@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../../middlewares/auth.middleware";
-import { blockTempPromotedActor, requirePermission } from "../../middlewares/permission.middleware";
-import { createUserSchema, listUsersQuerySchema, tempPromoteSchema, userIdParamSchema } from "./users.dto";
+import { blockTempPromotedActor, requireAnyPermission, requirePermission } from "../../middlewares/permission.middleware";
+import { createUserSchema, listUsersQuerySchema, tempPromoteSchema, updateUserSchema, userIdParamSchema } from "./users.dto";
 import { validate } from "../../middlewares/validate.middleware";
 import * as usersController from './users.controller.js'
 
@@ -12,7 +12,7 @@ router.use(authenticate);
 
 router.get(
   '/',
-  requirePermission('users:read'),
+  requireAnyPermission(['users:read', 'clients:read']),   // This is created only so that employees can read the client table.
   validate({ query: listUsersQuerySchema }),
   usersController.listUsers
 );
@@ -23,6 +23,12 @@ router.post(
   validate({ body: createUserSchema }),
   usersController.createUser
 );
+
+router.patch('/:id',
+  requirePermission('users:update'),
+  validate({params: userIdParamSchema, body: updateUserSchema}),
+  usersController.updateUser
+)
 
 router.patch(
   '/:id/temp-promote',
