@@ -146,8 +146,16 @@ export const updateMyProfile = async(userId: string, data: updateProfileDto): Pr
     const user = await authRepository.findUserByIdWithRole(userId);
     if (!user) {
         throw new AppError(
-            HTTP_STATUS.NOT_FOUND,
-            USER_MESSAGES.NOT_FOUND
+            HTTP_STATUS.UNAUTHORIZED,
+            AUTH_MESSAGES.INVALID_TOKEN
+        )
+    }
+
+    // protected super admin
+    if (user.isRootAdmin) {
+        throw new AppError(
+            HTTP_STATUS.FORBIDDEN,
+            USER_MESSAGES.ROOT_ADMIN_PROTECTED
         )
     }
 

@@ -107,6 +107,34 @@ const runSeed = async () => {
         }
     );
 
+    const employeeRole = await Role.findOneAndUpdate(
+        { name: SYSTEM_ROLES.EMPLOYEE },
+        {
+            $set: {
+                name: SYSTEM_ROLES.EMPLOYEE,
+                level: 20,
+                isSystem: true,
+                isFullOperational: false,
+                permissions: [permMap.get('dashboard:view'), permMap.get('clients:read')].filter(Boolean)
+            }
+        },
+        { upsert: true, returnDocument: 'after' }
+    );
+
+    const clientRole = await Role.findOneAndUpdate(
+        { name: SYSTEM_ROLES.CLIENT },
+        {
+            $set: {
+                name: SYSTEM_ROLES.CLIENT,
+                level: 10,
+                isSystem: true,
+                isFullOperational: false,
+                permissions: [permMap.get('dashboard:view')].filter(Boolean)
+            }
+        },
+        { upsert: true, returnDocument: 'after' }
+    );
+
     // Seed Immutable Root SuperAdmin User (Create only if not exists)
     const existingRoot = await User.findOne({ isRootAdmin: true });
     if (!existingRoot) {
@@ -122,6 +150,35 @@ const runSeed = async () => {
         logger.info(`Root SuperAdmin created: ${env.SUPER_ADMIN_EMAIL}`)
     } else {
         logger.info(`Root SuperAdmin already exists: ${existingRoot.email}`)
+    }
+
+    const demoAccounts = [
+        {
+            name: 'Amit Kumar Employee',
+            email: 'amitkumar@gmail.com',
+            password: 'Amitkumar@098',
+            roleId: employeeRole._id,
+        },
+        {
+            name: 'Rahul Sharma Client',
+            email: 'rahulsharma@gmail.com',
+            password: 'Rahulsharma@098',
+            roleId: clientRole._id,
+        },
+    ];
+
+    for (const acc of demoAccounts) {
+        const exists = await User.findOne({ email: acc.email });
+        if (!exists) {
+            await User.create({
+                name: acc.name,
+                email: acc.email,
+                password: acc.password,
+                role: acc.roleId,
+                baseRole: acc.roleId,
+            });
+            logger.info(`Demo account created: ${acc.email}`);
+        }
     }
 
     logger.info('RBAC Seed completed successfully!')
